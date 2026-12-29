@@ -1,0 +1,95 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart RAG · Document workspace</title>
+<link rel="stylesheet" href="/static/vendor/katex.min.css">
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/vendor/katex.min.js"></script>
+<script defer src="/static/render.js"></script>
+<script defer src="/static/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#365ce0"/><path d="M7 13 18 7l11 6-11 6z" fill="white"/><path d="m7 18 11 6 11-6M7 23l11 6 11-6" stroke="#fff" stroke-width="2" fill="none"/></svg>
+<strong>Smart RAG</strong><span class="divider">Document workspace</span>
+<span id="status" class="pill">Connecting</span>
+</div></header>
+<main class="wrap">
+<aside class="card">
+<h2><svg aria-hidden="true"><use href="/static/vendor/icons.svg#Folder"/></svg>Documents</h2>
+<label class="toggle"><input id="vision" type="checkbox">Describe diagram images/flowcharts with Gemini Vision</label>
+<label id="drop"><input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" id="file">
+<svg aria-hidden="true"><use href="/static/vendor/icons.svg#Upload"/></svg>
+<b>Drop a PDF or image</b><span>or <strong>browse files</strong></span></label>
+<small>PDF, PNG, JPEG, WebP · Up to 11 MB</small>
+<div id="files"></div>
+<p id="notice" role="status"></p>
+<footer>Documents stay in server memory until restart. Gemini processes text and questions. Images always use Vision. Enable the checkbox for PDF diagrams and scans.</footer>
+</aside>
+<div class="workspace">
+<form class="card" id="question-form">
+<h1>Ask your documents</h1>
+<textarea id="question" maxlength="2000" required placeholder="Ask a question about your files…" aria-label="Question"></textarea>
+<div class="toolbar">
+<details id="picker">
+<summary id="scope">All uploaded documents</summary>
+<div id="choices"></div>
+</details>
+<input type="file" id="image" accept=".png,.jpg,.jpeg,.webp" hidden>
+<button type="button" id="attach" class="secondary"><svg aria-hidden="true"><use href="/static/vendor/icons.svg#Upload"/></svg>Image</button>
+<button id="ask" disabled>Ask <svg aria-hidden="true"><use href="/static/vendor/icons.svg#ArrowRight"/></svg></button>
+</div>
+<details id="options"><summary>Answer options</summary>
+<div class="controls">
+<div class="filters" role="group" aria-label="Search within">
+{% for value, name in [('all','All'),('text','Text'),('table','Tables'),('figure','Figures')] %}
+<label><input type="radio" name="kind" value="{{value}}" {% if loop.first %}checked{% endif %}><span>{{name}}</span></label>
+{% endfor %}
+</div>
+</div>
+</details>
+</form>
+<details id="lookup-panel">
+<summary>Look up term or sentence</summary>
+<form id="lookup-form" class="lookup-controls">
+<input id="lookup-query" class="lookup-query" type="text" maxlength="2000" placeholder="Type a keyword or sentence to look up..." aria-label="Keyword or sentence to look up">
+<button id="lookup-submit" type="submit" disabled><svg aria-hidden="true"><use href="/static/vendor/icons.svg#Globe"/></svg>Search web</button>
+</form>
+</details>
+<div id="pending" role="status" hidden></div>
+<section class="card" id="welcome">
+<div id="empty">
+<svg width="142" height="104" viewBox="0 0 142 104" aria-hidden="true">
+<ellipse cx="70" cy="90" rx="55" ry="5" fill="#edf1fb"/>
+<g stroke="#91a9f4" stroke-width="2">
+<rect x="35" y="15" width="52" height="67" rx="6" fill="#e3ebff" transform="rotate(-13 61 49)"/>
+<rect x="48" y="11" width="53" height="72" rx="6" fill="white"/>
+<path d="M58 26h20M58 35h32M58 44h25M58 53h15M58 62h12" stroke-linecap="round" stroke-width="3"/>
+<path d="M19 39h10m-5-5v10m89-22h10m-5-5v10" />
+</g>
+<path d="m103 73 15 15" stroke="#365ce0" stroke-width="8" stroke-linecap="round"/>
+<circle cx="91" cy="61" r="18" fill="#eaf2ff" fill-opacity=".8" stroke="#365ce0" stroke-width="4"/>
+<path d="M82 60q1-7 8-8" stroke="white" stroke-width="4" fill="none"/>
+</svg>
+<h3>Your answer will appear here</h3>
+<p>Ask a question to see cited answers and supporting evidence.</p>
+</div>
+</section>
+<div id="result" aria-live="polite"></div>
+</div>
+</main>
+<button id="selection-lookup" type="button" aria-hidden="true" tabindex="-1">
+<svg aria-hidden="true"><use href="/static/vendor/icons.svg#Globe"/></svg>Search web in detail
+</button>
+<dialog id="confirm" aria-labelledby="delete-title">
+<h2 id="delete-title">Delete document?</h2>
+<p id="delete-description"></p>
+<div class="actions">
+<button class="secondary" id="cancel" autofocus>Cancel</button>
+<button class="danger" id="remove">Delete</button>
+</div>
+</dialog>
+</body>
+</html>
