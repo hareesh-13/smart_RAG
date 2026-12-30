@@ -355,7 +355,7 @@ The current application uses in-memory document storage. Uploaded documents and 
 
 GitHub: [@hareesh-13](https://github.com/hareesh-13)
 
-Project Repository: [DocuVerity AI](https://github.com/hareesh-13/smart_RAG)
+Project Repository: [RAGFusion AI](https://github.com/hareesh-13/smart_RAG)
 
 ## 📜 License
 
