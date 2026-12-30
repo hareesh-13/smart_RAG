@@ -1,43 +1,235 @@
-﻿# Smart RAG
+📚 RAGFusion AI
+Multimodal RAG, Hybrid Retrieval & Answer Verification
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.x-blue?logo=python" alt="Python">
+  <img src="https://img.shields.io/badge/Flask-Backend-black?logo=flask" alt="Flask">
+  <img src="https://img.shields.io/badge/Google-Gemini%20AI-blue?logo=googlegemini" alt="Gemini">
+  <img src="https://img.shields.io/badge/AI-RAG-purple" alt="RAG">
+  <img src="https://img.shields.io/badge/Search-Hybrid-orange" alt="Hybrid Search">
+  <img src="https://img.shields.io/badge/Deployment-Render-green?logo=render" alt="Render">
+</p>An intelligent multimodal Retrieval-Augmented Generation (RAG) application that transforms PDFs and images into searchable knowledge, generates context-aware answers with citations, and verifies information against document evidence and online sources.
+📌 Overview
+Traditional document chatbots can struggle with complex layouts, tables, diagrams, and unsupported AI-generated answers.
 
-Run in Windows PowerShell from this folder. The virtual environment is already installed.
+RAGFusion AI addresses these challenges through multimodal document ingestion, hybrid information retrieval, LLM-based relevance grading, and evidence-backed answer generation.
 
-```powershell
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
-# Set GEMINI_API_KEY in .env before starting Flask.
-.\.venv\Scripts\python.exe app.py
-```
+The application combines semantic search, keyword retrieval, Gemini Vision, and Google Search grounding in a unified Flask-based workspace.
+✨ Key Features
+📄 Multimodal Document Processing
+- Upload PDF, PNG, JPEG, and WebP files.
+- Extract textual content and structured tables.
+- Analyze diagrams, charts, and images using Gemini Vision.
+- Process mathematical equations with LaTeX rendering.
+- Query multiple uploaded documents.
+🔍 Hybrid Retrieval-Augmented Generation
+- Generate 768-dimensional embeddings using gemini-embedding-001.
+- Combine dense vector similarity with BM25 lexical retrieval.
+- Apply Reciprocal Rank Fusion (RRF) to combine retrieval rankings.
+- Filter retrieval by text, tables, or figures.
+- Support document-specific and multi-document queries.
+🎯 Evidence-Based Answer Generation
+- Generate context-aware answers using Google Gemini.
+- Provide filename and page-level citations.
+- Grade retrieved passages for relevance.
+- Rewrite unsuccessful retrieval queries automatically.
+- Verify generated claims against retrieved evidence.
+🌐 Real-Time Web Grounding
+- Search online when requested information is missing.
+- Cross-check document answers against grounded web sources.
+- Provide source links for externally retrieved information.
+- Support manual term and sentence lookup.
+- Include fallback search handling.
+💻 Intelligent Document Workspace
+- Document upload and deletion.
+- Configurable answer depth.
+- Interactive question-answer history.
+- Answer caching and document versioning.
+- PDF page previews and mathematical equation rendering.
+- Flask REST API and health endpoint.
+🏗️ System Architecture
+          PDF / Image Documents
+                   |
+                   v
+       Multimodal Document Parser
+       PyMuPDF | PDFPlumber | Vision
+                   |
+                   v
+       Document Chunking & Metadata
+                   |
+                   v
+          Gemini Vector Embeddings
+                   |
+                   v
+              User Query
+                   |
+                   v
+        +------------------------+
+        |    Hybrid Retrieval    |
+        |                        |
+        | BM25 + Dense Search    |
+        | Reciprocal Rank Fusion |
+        +------------------------+
+                   |
+                   v
+          LLM Relevance Grading
+                   |
+                   v
+        Evidence-Based Generation
+                   |
+                   v
+          Citation & Verification
+                   |
+                   v
+      Optional Google Search Grounding
+                   |
+                   v
+             Final Response
+🛠️ Tech Stack
+Category	Technology
+Programming	Python
+Backend	Flask, Gunicorn
+Generative AI	Google Gemini
+Embeddings	Gemini Embedding
+Retrieval	BM25, NumPy, RRF
+PDF Processing	PyMuPDF, PDFPlumber
+Image Processing	Pillow, Gemini Vision
+Validation	Pydantic
+Frontend	HTML, CSS, JavaScript
+Equation Rendering	KaTeX
+Web Search	Google Search Grounding, DuckDuckGo fallback
+Deployment	Render
+⚙️ How It Works
+1. Document Ingestion
+The application extracts content from uploaded documents, including text, tables, and optional visual information. Extracted content is divided into searchable passages with document and page metadata.
+2. Embedding Generation
+Document passages are converted into normalized 768-dimensional vectors using Google's Gemini embedding model.
+3. Hybrid Retrieval
+The application combines:
+- BM25: Retrieves passages using lexical keyword relevance.
+- Dense Retrieval: Retrieves passages using semantic vector similarity.
+- Reciprocal Rank Fusion: Combines lexical and semantic rankings.
+4. Relevance Grading
+Gemini evaluates retrieved passages to determine whether they contain evidence relevant to the user's question. The system can rewrite the original query when initial retrieval is insufficient.
+5. Answer Generation
+Gemini generates an answer using relevant document evidence and includes citations identifying the supporting document and page.
+6. Answer Verification
+A secondary model assessment checks whether factual claims are supported by the cited evidence.
+7. Optional Web Search
+When requested, the application retrieves online information for missing answers or independently compares a document-based answer with web evidence.
+📂 Project Structure
+smart_RAG/
+|
+|-- app.py             # Flask application and API
+|-- rag_engine.py      # Retrieval, embeddings and AI pipeline
+|-- parser.py          # Document and content extraction
+|-- media_input.py     # Media upload handling
+|-- answers.py         # Response structures
+|-- templates/         # HTML templates
+|-- static/            # Frontend assets
+|-- test_app.py        # Application tests
+|-- test_features.py   # Feature tests
+|-- requirements.txt   # Python dependencies
+|-- .env.example       # Environment configuration
+|-- render.yaml        # Render deployment
+|-- Procfile           # Process configuration
+|-- .gitignore
+`-- README.md
+🚀 Installation and Setup
+Prerequisites
+- Python
+- Google Gemini API key
+- pip package manager
+1. Clone the Repository
+git clone https://github.com/hareesh-13/smart_RAG.git
+cd smart_RAG
+2. Create a Virtual Environment
+python -m venv .venv
+Activate the environment.
 
-Open http://127.0.0.1:5000. To override the generation model, set GEMINI_MODEL in .env. It defaults to gemini-2.5-flash. Grounded online searches fall back to gemini-2.5-flash-lite after a quota or model-compatibility error; override this with GEMINI_SEARCH_FALLBACK_MODEL. Embeddings use gemini-embedding-001 with 768 dimensions. Access to both models is required.
+Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+Linux / macOS:
+source .venv/bin/activate
+3. Install Dependencies
+python -m pip install -r requirements.txt
+4. Configure Environment Variables
+Create a .env file using the example configuration.
 
-Upload PDFs or still PNG, JPEG and WebP images one at a time. Uploading the same filename replaces its index after successful processing. Restarting clears all files. This is a single-user app with one shared index per process. Keep it on localhost. Extracted content and questions are sent to Gemini. Original PDF bytes and indexes stay in process memory until replacement, deletion or restart. Verification is a second model assessment of claims against the retrieved passages.
+Windows PowerShell:
+Copy-Item .env.example .env
+Linux / macOS:
+cp .env.example .env
+Add your Gemini API key:
+GEMINI_API_KEY=your_api_key_here
+Get your API key from Google AI Studio.
 
-The parser works on selectable text, ruled tables with a first-row header, and caption blocks starting with Figure or Fig. For scans, enable PDF Vision or run OCR first. Images always use Vision, with a 24-megapixel limit. Image uploads are normalized to a single page up to 2,400 pixels across. The combined in-memory file budget is 256 MiB. The UI accepts up to 11 MB and 150 pages per PDF. The index holds up to 2,000 chunks or 2 million characters. Processing is serialized to limit memory. Very complex PDFs can still exceed available memory.
+Optional model configuration:
+GEMINI_MODEL=gemini-2.5-flash
+GEMINI_SEARCH_FALLBACK_MODEL=gemini-2.5-flash-lite
+Important: Never commit your actual API key or .env file to GitHub.
 
-## Workspace options
+5. Run the Application
+python app.py
+Open the application in your browser:
+http://127.0.0.1:5000
+🎯 Example Use Cases
+- Research paper analysis and summarization.
+- Question answering across technical documentation.
+- Financial report and table analysis.
+- Academic notes and study material exploration.
+- Diagram and image understanding.
+- Knowledge retrieval across multiple documents.
+- Verification of document-based factual claims.
+🔌 API Endpoints
+Method	Endpoint	Description
+GET	/health	Application health and configuration
+POST	/ingest	Upload and process a document
+POST	/query	Query uploaded documents
+DELETE	/documents/<document_id>	Delete a document
+POST	/api/lookup-term	Look up a term or sentence online
+Example Document Query
+{
+  "question": "What are the key findings?",
+  "block_type": "all",
+  "detail": "detailed",
+  "explain": true
+}
+🧪 Running Tests
+python -m unittest -v
+☁️ Deployment
+The repository includes configuration for deployment on Render.
+1. Push the repository to GitHub.
+2. Create a Web Service on Render.
+3. Connect the GitHub repository.
+4. Configure GEMINI_API_KEY as an environment variable.
+5. Deploy the application.
+The current application uses in-memory document storage. Uploaded documents and indexes are cleared when the process restarts.
+⚠️ Limitations
+- The application is designed for single-user use with a shared in-memory index.
+- Gemini API access and available quota are required.
+- Large documents can increase processing time and API usage.
+- Vision analysis may increase latency and cost.
+- Mathematical transcription may require manual verification.
+- LLM-based verification does not guarantee factual accuracy.
+- Extracted document content and queries are sent to Gemini.
+- Public multi-user deployment requires additional authentication, isolation, and security controls.
+🔮 Future Enhancements
+- [ ] Persistent vector database integration using FAISS or ChromaDB.
+- [ ] Cross-encoder reranking.
+- [ ] Streaming AI responses.
+- [ ] RAGAS-based retrieval and generation evaluation.
+- [ ] User authentication and document isolation.
+- [ ] Docker containerization.
+- [ ] Automated CI/CD with GitHub Actions.
+- [ ] Performance benchmarking and latency optimization.
+👨‍💻 Author
+Hareesh Kakedu
 
-- Enable Vision **before** dropping a file to analyze pages with embedded images or vector graphics. Gemini receives a rendering of each such page, including surrounding text. This can increase latency and API usage. Diagram descriptions appear under Figures.
-- Choose one or more documents in the composer or leave All uploaded documents selected. Delete asks for confirmation. The app rebuilds the in-memory index and clears cached answers on every successful upload or deletion.
-- Every initial query and Re-run stays within the selected files. Text, Tables and Figures prioritize results. All remaining passages are checked too, which may require many Gemini calls for large documents.
-- If the answer is missing, **Search online** submits the original question to Gemini with Google Search. A Web answer and source links appear under the document miss. A failed or unsourced search can be retried. **Verify online** on an answered card independently compares the document answer with grounded search passages. Both actions require a click and can consume search quota.
-- If the configured model rejects grounded search or reaches its quota, the app retries the web request once with the configured search fallback model (gemini-2.5-flash-lite by default). If that request also fails, **Open in Google Search** sends the original question to Google in a new tab only when activated. No document contents are attached. **Check Gemini quota** opens Google AI Studio. If Gemini specifies a retry delay, the retry button counts down without making an automatic request.
-- Re-run uses the original question, options and files. Adding a new file does not add it to older turns. Deleting or replacing a file removes affected cards. History lives in the current tab until refresh.
-- Enable explanations or highlight text and click Explain selection to submit that text as a new document question.
-- Use **Look up term or sentence** for a manual web lookup, or select text in an answer and choose **Search web in detail**. Results include a meaning, definition, explanation, applications and source links. If Gemini is quota-limited, the lookup falls back to DuckDuckGo search snippets; if Gemini cannot structure those results, the sourced snippets are shown directly. Queries are sent to Gemini and, on fallback, DuckDuckGo. Exact queries and their optional answer context are cached in memory.
-- The last 128 results are cached in memory. Document and confirmed web responses use separate keys including the exact question, scope, document version, filter, depth and explanation settings. Uploads and deletions invalidate both. Re-run older cards after changes before requesting online results.
-- Literal dollar-delimited math can be copied directly from PDF text through placeholders. Typeset equations use text positions, font sizes and horizontal rules to assist transcription. The model can still misread them. Compare the original notation strips and linked page renders for exact appearance. Copy on a display block copies its TeX body. Scanned or outlined math without readable glyphs may be missed.
-- Local browser assets include KaTeX 0.16.22 and selected Lucide 0.468.0 icons. Licenses are in `static/vendor`. The theme follows the operating system.
+GitHub: @hareesh-13
 
-## API
-
-- GET /health reports key configuration and file counts, types, original byte sizes and document IDs without contacting Gemini.
-- POST /ingest accepts multipart field `file` and optional `vision=true`.
-- DELETE /documents/<document_id> removes the in-memory document. GET /documents/<document_id>/pages/<number> renders a page as PNG. Append `?thumbnail=1` for a small preview.
-- POST /query accepts JSON such as `{"question":"How many units sold?","block_type":"table"}`. The optional filter accepts all, text, table or figure. Optional JSON fields include `document_id` (defaults to `all`), or a nonempty array `document_ids` in its place, boolean `explain`, and `detail` (auto, short or detailed). To search after a miss, repeat the same request with `online_search_confirmed: true` and the returned `document_version`. The original answer stays in `answer` and the web answer and links appear in `web.answer` and `web.sources`. For verification of an existing answer, also send `verify_online: true`. Legacy `internet` and `verify_online` flags alone never trigger web access. Cards use `takeaway`, `formulas`, `key_points`, `pages` and web `sources`. The optional `online` object contains a status and reason. The response also includes the answer, citations, matching rows and captions, retry query, per-attempt grades and verification flag.
-- POST /api/lookup-term accepts `{"query":"term or sentence","context":"optional parent answer"}` and returns a grounded lookup with `meaning`, `definition`, `explanation`, `applications` and clickable `sources`. Exact trimmed queries are cached with a hash of the optional context.
-
-Run offline tests with `.\.venv\Scripts\python.exe -m unittest -v`. To recreate the environment, run `python -m venv .venv`, then `.\.venv\Scripts\python.exe -m pip install --upgrade pip` and `.\.venv\Scripts\pip.exe install -r requirements.txt`.
-
-## Free deployment
-
-The repository includes `render.yaml` for a free Render Web Service. Push the project to GitHub, then create the service from the repository in the Render dashboard. Set `GEMINI_API_KEY` in Render's environment settings; do not commit it. Render restarts clear uploaded documents because the app stores files and indexes in memory.
+Project Repository: RAGFusion AI
+📜 License
+No license has been specified in this repository.
+<p align="center">
+  If you find this project useful, consider giving it a ⭐!
+</p>
